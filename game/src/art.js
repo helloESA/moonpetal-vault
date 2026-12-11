@@ -479,7 +479,7 @@ export function drawGardener(ctx, x, y, scale = 1) {
 }
 
 export function drawFoe(ctx, foe, x, y) {
-  const s = (foe.scale || 1) * 1.22;
+  const s = (foe.scale || 1) * 1.02;
   const bob = Math.sin(G.time * 2.4 + x * 0.01) * 5;
   const lunge = foe.lunge && G.time - foe.lunge < 0.35 ? -26 * Math.sin((G.time - foe.lunge) / 0.35 * Math.PI) : 0;
   const flash = foe.flash && G.time - foe.flash < 0.16;

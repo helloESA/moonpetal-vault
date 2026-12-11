@@ -9,7 +9,7 @@ import { G, hasRelic, say, addFloater, burst, gainGold, heal, randomRelic, addPo
 export function enemyPos(i, count) {
   const spacing = count === 1 ? 0 : count === 2 ? 250 : 228;
   const cx = count === 1 ? 900 : 880;
-  return { x: cx + (i - (count - 1) / 2) * spacing, y: 330 };
+  return { x: cx + (i - (count - 1) / 2) * spacing, y: 310 };
 }
 export const PLAYER_POS = { x: 235, y: 360 };
 

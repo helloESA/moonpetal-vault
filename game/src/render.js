@@ -314,10 +314,11 @@ function drawCombat(ctx) {
     ctx.stroke();
     drawIcon(ctx, label.icon, ix - 26, iy, 34, danger ? 8 : 198);
     text(ctx, label.text, ix + 20, iy + 1, 24, "#ffffff");
-    text(ctx, enemy.name.toUpperCase(), pos.x, pos.y + 122, enemy.boss ? 21 : 16.5,
+    const footY = enemy.boss ? 122 : 100;
+    text(ctx, enemy.name.toUpperCase(), pos.x, pos.y + footY, enemy.boss ? 21 : 16.5,
       enemy.elite || enemy.boss ? "#ffd98a" : "#e8f2e4");
-    hpBar(ctx, pos.x, pos.y + 134, enemy.boss ? 250 : 176, Math.max(0, enemy.hp), enemy.maxHp, enemy.block);
-    statusChips(ctx, pos.x, pos.y + 160, [
+    hpBar(ctx, pos.x, pos.y + footY + 12, enemy.boss ? 250 : 176, Math.max(0, enemy.hp), enemy.maxHp, enemy.block);
+    statusChips(ctx, pos.x, pos.y + footY + 36, [
       { label: "PSN", n: enemy.poison, color: "#9be15d" },
       { label: "VULN", n: enemy.vuln, color: "#ff9dc4" },
       { label: "WEAK", n: enemy.weak, color: "#c9a7ff" },
