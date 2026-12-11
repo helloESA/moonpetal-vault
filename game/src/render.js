@@ -342,7 +342,7 @@ function drawCombat(ctx) {
   drawCardBack(ctx, 58, 618, 0.62, "Deck " + c.drawPile.length);
   drawCardBack(ctx, 1222, 618, 0.62, "Discard " + c.discard.length);
   // End turn
-  button(ctx, 1042, 532, 186, 54, "END TURN", "end-turn", null, { primary: true, size: 22 });
+  button(ctx, 1060, 540, 150, 44, "END TURN", "end-turn", null, { primary: true, size: 19 });
   text(ctx, "Click a foe to target it", 1135, 510, 14, "#9db8c9", "center", 600);
 
   // Hand fan
