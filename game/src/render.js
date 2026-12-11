@@ -557,7 +557,7 @@ export function drawFx(ctx) {
     const a = Math.max(0, 1 - age / f.life);
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.font = "800 " + f.size + "px Georgia, serif";
+    ctx.font = "800 " + f.size + "px 'Arial Rounded MT Bold','Trebuchet MS',Verdana,sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 5;

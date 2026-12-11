@@ -18,16 +18,26 @@ export function circle(ctx, x, y, r, fill) {
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
 }
 
-export function text(ctx, str, x, y, size, color, align = "center", weight = 700) {
-  ctx.font = weight + " " + size + "px Georgia, 'Times New Roman', serif";
+export const GAME_FONT = "'Arial Rounded MT Bold','Trebuchet MS','Segoe UI',Verdana,sans-serif";
+
+export function text(ctx, str, x, y, size, color, align = "center", weight = 800) {
+  ctx.font = weight + " " + size + "px " + GAME_FONT;
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 3;
+  ctx.shadowOffsetY = 2;
+  ctx.lineWidth = Math.max(2, size / 7);
+  ctx.strokeStyle = "rgba(6,18,22,0.65)";
+  ctx.strokeText(str, x, y);
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
+  ctx.restore();
 }
 
 export function wrapText(ctx, str, x, y, maxWidth, lineHeight, size, color, align = "center") {
-  ctx.font = "600 " + size + "px Georgia, serif";
+  ctx.font = "700 " + size + "px " + GAME_FONT;
   const words = str.split(" ");
   const lines = [];
   let line = "";
@@ -149,6 +159,33 @@ export function drawBackground(ctx, mood = "combat") {
     core.addColorStop(0, "#fff6cf"); core.addColorStop(1, "#e8a81c");
     circle(ctx, fx, fy, r * 0.38, core);
   });
+
+  // Moonlight rays, mossy ground texture, photographic vignette.
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 5; i++) {
+    const grad = ctx.createLinearGradient(1060, 110, 300 + i * 190, H);
+    grad.addColorStop(0, "rgba(255,240,200,0.10)");
+    grad.addColorStop(1, "rgba(255,240,200,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(1040 + i * 14, 130);
+    ctx.lineTo(180 + i * 210, H);
+    ctx.lineTo(300 + i * 210, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  for (let i = 0; i < 240; i++) {
+    const gx = (i * 271) % W;
+    const gy = 486 + ((i * 149) % 226);
+    circle(ctx, gx, gy, 1 + (i % 3), i % 4 ? "rgba(160,230,190,0.10)" : "rgba(0,0,0,0.22)");
+  }
+  const vig = ctx.createRadialGradient(640, 340, 300, 640, 360, 820);
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(2,8,10,0.5)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
 
   for (const f of fireflies) {
     const x = f.x + Math.sin(G.time * 0.6 + f.ph) * 22;
@@ -347,6 +384,23 @@ export function drawGardener(ctx, x, y, scale = 1) {
   ctx.bezierCurveTo(-62, 30, -52, -58, 0, -72);
   ctx.fillStyle = cloak; ctx.fill();
   ctx.strokeStyle = "#0b2e2a"; ctx.lineWidth = 4; ctx.stroke();
+  // Cloak folds and woven shading.
+  ctx.strokeStyle = "rgba(8,42,36,0.45)";
+  ctx.lineWidth = 3;
+  [-44, -22, 4, 30, 52].forEach((fx, i) => {
+    ctx.beginPath();
+    ctx.moveTo(fx * 0.55, -48);
+    ctx.quadraticCurveTo(fx, 30, fx * 1.18, 104 - Math.abs(i - 2) * 4);
+    ctx.stroke();
+  });
+  ctx.strokeStyle = "rgba(190,255,230,0.28)";
+  ctx.lineWidth = 2;
+  [-34, -8, 18, 42].forEach((fx) => {
+    ctx.beginPath();
+    ctx.moveTo(fx * 0.55, -44);
+    ctx.quadraticCurveTo(fx, 28, fx * 1.15, 100);
+    ctx.stroke();
+  });
   // Petal trim
   for (let i = -3; i <= 3; i++) {
     circle(ctx, i * 20, 102 - Math.abs(i) * 3, 9, i % 2 ? "#ff9dc4" : "#b79ced");
@@ -361,8 +415,21 @@ export function drawGardener(ctx, x, y, scale = 1) {
   const face = ctx.createRadialGradient(-12, -100, 4, 0, -86, 40);
   face.addColorStop(0, "#ffe3c2"); face.addColorStop(0.6, "#f6cfa8"); face.addColorStop(1, "#d99e72");
   circle(ctx, 0, -86, 34, face);
+  const hair = ctx.createRadialGradient(-14, -116, 4, 0, -92, 42);
+  hair.addColorStop(0, "#9a6fc0"); hair.addColorStop(0.55, "#5b3a6e"); hair.addColorStop(1, "#33203f");
   ctx.beginPath(); ctx.arc(0, -92, 36, Math.PI * 0.95, Math.PI * 2.05);
-  ctx.fillStyle = "#5b3a6e"; ctx.fill();
+  ctx.fillStyle = hair; ctx.fill();
+  ctx.strokeStyle = "rgba(230,205,255,0.4)"; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 9; i++) {
+    const hx = -30 + i * 7.5;
+    ctx.beginPath();
+    ctx.moveTo(hx, -122 + Math.abs(i - 4) * 3);
+    ctx.quadraticCurveTo(hx + 3, -104, hx - 2, -88);
+    ctx.stroke();
+  }
+  // Nose and shaded cheeks for a less flat face.
+  ctx.strokeStyle = "rgba(160,100,70,0.7)"; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(1, -82); ctx.quadraticCurveTo(4, -76, 0, -73); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(0, -108, 58, 13, -0.06, 0, Math.PI * 2);
   ctx.fillStyle = "#1d5c50"; ctx.fill();
   ctx.strokeStyle = "#0b2e2a"; ctx.lineWidth = 3; ctx.stroke();
@@ -416,9 +483,18 @@ export function drawFoe(ctx, foe, x, y) {
   ctx.lineWidth = 4;
   ctx.strokeStyle = dark;
   const eye = (ex, ey, r = 5) => {
-    circle(ctx, ex, ey, r + 3.5, "#fff8e6");
-    circle(ctx, ex - 1.5, ey, r, "#263238");
-    circle(ctx, ex - 3, ey - 2, 1.8, "#ffffff");
+    const white = ctx.createRadialGradient(ex - r * 0.4, ey - r * 0.5, 1, ex, ey, r + 4);
+    white.addColorStop(0, "#ffffff"); white.addColorStop(1, "#d8cdb4");
+    circle(ctx, ex, ey, r + 3.5, white);
+    const iris = ctx.createRadialGradient(ex - 2, ey - 2, 0.5, ex - 1.5, ey, r);
+    iris.addColorStop(0, "hsl(" + foe.hue + ",85%,62%)");
+    iris.addColorStop(0.65, "hsl(" + foe.hue + ",75%,34%)");
+    iris.addColorStop(1, "#10181c");
+    circle(ctx, ex - 1.5, ey, r, iris);
+    circle(ctx, ex - 1.5, ey, r * 0.45, "#0a0f12");
+    circle(ctx, ex - 3, ey - 2.5, 1.9, "#ffffff");
+    ctx.beginPath(); ctx.arc(ex, ey - 1, r + 3.5, Math.PI * 1.08, Math.PI * 1.72);
+    ctx.strokeStyle = "rgba(20,26,28,0.75)"; ctx.lineWidth = 2.2; ctx.stroke();
   };
   const legs = (n, spread, len) => {
     ctx.strokeStyle = dark; ctx.lineWidth = 6;
@@ -586,6 +662,36 @@ export function drawFoe(ctx, foe, x, y) {
       circle(ctx, 0, 0, 56, body); ctx.stroke();
       eye(-18, -10, 7); eye(18, -10, 7);
     }
+  }
+  // Surface texture: speckles, segment arcs, fine hairs — breaks the flat fill.
+  if (!flash) {
+    ctx.save();
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.399 + foe.hue;
+      const rad = 12 + ((i * 37) % 58);
+      const sx = Math.cos(a) * rad * 1.05;
+      const sy = Math.sin(a) * rad * 0.92 + 4;
+      circle(ctx, sx, sy, 1.4 + (i % 4), i % 3 ? "hsla(" + foe.hue + ",70%,26%,0.20)" : "hsla(" + foe.hue + ",90%,84%,0.22)");
+    }
+    ctx.strokeStyle = "hsla(" + foe.hue + ",65%,24%,0.28)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(0, 66, 34 + i * 17, Math.PI * 1.18, Math.PI * 1.82);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "hsla(" + foe.hue + ",80%,88%,0.35)";
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 22; i++) {
+      const a = Math.PI * (1.05 + (i % 11) * 0.09);
+      const hx = Math.cos(a) * 72;
+      const hy = Math.sin(a) * 68 + 2;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx + Math.cos(a) * 9, hy + Math.sin(a) * 9 - 3);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
   // Glossy 3D finish: specular sheen, rim light, ground bounce.
   if (!flash) {
