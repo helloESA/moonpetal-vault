@@ -270,7 +270,7 @@ function drawCombat(ctx) {
   drawBackground(ctx, c.kind === "boss" ? "boss" : "combat");
   drawHud(ctx);
   // Gardener
-  drawGardener(ctx, PLAYER_POS.x, PLAYER_POS.y, 1.08);
+  drawGardener(ctx, PLAYER_POS.x, PLAYER_POS.y, 1.24);
   hpBar(ctx, PLAYER_POS.x, 492, 190, G.hp, G.maxHp, c.block);
   statusChips(ctx, PLAYER_POS.x, 518, [
     { label: "STR", n: c.strength, color: "#ffb35c" },
@@ -347,13 +347,13 @@ function drawCombat(ctx) {
   // Hand fan
   G.cardRects = [];
   const n = c.hand.length;
-  const spacing = n <= 1 ? 0 : Math.min(122, 700 / (n - 1));
+  const spacing = n <= 1 ? 0 : Math.min(140, 780 / (n - 1));
   c.hand.forEach((instance, i) => {
     const cx = 640 + (i - (n - 1) / 2) * spacing;
     const hover = G.hoverCard === i;
-    const cy = hover ? 548 : 612 + Math.abs(i - (n - 1) / 2) * 7;
+    const cy = hover ? 540 : 606 + Math.abs(i - (n - 1) / 2) * 7;
     const rect = drawCard(ctx, instance, cx, cy, {
-      scale: hover ? 1.06 : 0.94,
+      scale: hover ? 1.12 : 1.02,
       angle: hover ? 0 : (i - (n - 1) / 2) * 0.035,
       hover,
       affordable: c.energy >= cardView(instance).cost,

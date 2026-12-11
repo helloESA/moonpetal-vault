@@ -52,7 +52,7 @@ export function drawBackground(ctx, mood = "combat") {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   if (mood === "boss") { sky.addColorStop(0, "#2a1030"); sky.addColorStop(0.55, "#3d1740"); sky.addColorStop(1, "#160a1e"); }
   else if (mood === "map") { sky.addColorStop(0, "#0a2233"); sky.addColorStop(0.6, "#0e2f33"); sky.addColorStop(1, "#071a17"); }
-  else { sky.addColorStop(0, "#0b2436"); sky.addColorStop(0.55, "#123a3a"); sky.addColorStop(1, "#0a2018"); }
+  else { sky.addColorStop(0, "#123a5e"); sky.addColorStop(0.5, "#155e52"); sky.addColorStop(1, "#0d3325"); }
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
@@ -120,6 +120,35 @@ export function drawBackground(ctx, mood = "combat") {
   ctx.ellipse(640, 492, 620, 26, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(127,212,193,0.10)";
   ctx.fill();
+
+  // Aurora ribbons and giant foreground moonpetals: dense, saturated frame.
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  [["rgba(127,212,193,0.20)", 150], ["rgba(255,157,196,0.16)", 215], ["rgba(183,156,237,0.18)", 95]].forEach(([col, base], k) => {
+    ctx.beginPath();
+    ctx.moveTo(-40, base + 60);
+    for (let x = 0; x <= W; x += 80) {
+      ctx.lineTo(x, base + Math.sin(x * 0.006 + G.time * 0.35 + k * 2.1) * 42);
+    }
+    ctx.lineTo(W + 40, base - 70);
+    ctx.lineTo(-40, base - 10);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+  });
+  ctx.restore();
+  [[46, 668, 54, 336], [150, 706, 38, 276], [1236, 660, 58, 318], [1132, 710, 40, 160], [640, 724, 30, 336]].forEach(([fx, fy, r, hue]) => {
+    for (let p = 0; p < 6; p++) {
+      const a = (p / 6) * Math.PI * 2 + fx;
+      const petal = ctx.createRadialGradient(fx + Math.cos(a) * r * 0.55, fy + Math.sin(a) * r * 0.55, 2, fx + Math.cos(a) * r * 0.55, fy + Math.sin(a) * r * 0.55, r * 0.62);
+      petal.addColorStop(0, "hsla(" + hue + ",92%,82%,0.95)");
+      petal.addColorStop(1, "hsla(" + hue + ",80%,52%,0.9)");
+      circle(ctx, fx + Math.cos(a) * r * 0.55, fy + Math.sin(a) * r * 0.55, r * 0.5, petal);
+    }
+    const core = ctx.createRadialGradient(fx - 6, fy - 8, 2, fx, fy, r * 0.42);
+    core.addColorStop(0, "#fff6cf"); core.addColorStop(1, "#e8a81c");
+    circle(ctx, fx, fy, r * 0.38, core);
+  });
 
   for (const f of fireflies) {
     const x = f.x + Math.sin(G.time * 0.6 + f.ph) * 22;
@@ -307,9 +336,10 @@ export function drawGardener(ctx, x, y, scale = 1) {
   ctx.beginPath(); ctx.ellipse(0, 118 - bob, 72, 16, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fill();
   // Cloak
-  const cloak = ctx.createLinearGradient(0, -70, 0, 115);
-  cloak.addColorStop(0, "#2e7d6b");
-  cloak.addColorStop(1, "#14453e");
+  const cloak = ctx.createRadialGradient(-26, -52, 10, 0, 30, 150);
+  cloak.addColorStop(0, "#4fc7a5");
+  cloak.addColorStop(0.5, "#2e7d6b");
+  cloak.addColorStop(1, "#0f3a33");
   ctx.beginPath();
   ctx.moveTo(0, -72);
   ctx.bezierCurveTo(52, -58, 62, 30, 76, 112);
@@ -328,7 +358,9 @@ export function drawGardener(ctx, x, y, scale = 1) {
   ctx.strokeStyle = "#5d3a1e"; ctx.lineWidth = 3; ctx.stroke();
   drawIcon(ctx, "petal", 47, 52, 26, 336);
   // Head, hair, hat
-  circle(ctx, 0, -86, 34, "#f6cfa8");
+  const face = ctx.createRadialGradient(-12, -100, 4, 0, -86, 40);
+  face.addColorStop(0, "#ffe3c2"); face.addColorStop(0.6, "#f6cfa8"); face.addColorStop(1, "#d99e72");
+  circle(ctx, 0, -86, 34, face);
   ctx.beginPath(); ctx.arc(0, -92, 36, Math.PI * 0.95, Math.PI * 2.05);
   ctx.fillStyle = "#5b3a6e"; ctx.fill();
   ctx.beginPath(); ctx.ellipse(0, -108, 58, 13, -0.06, 0, Math.PI * 2);
@@ -361,7 +393,7 @@ export function drawGardener(ctx, x, y, scale = 1) {
 }
 
 export function drawFoe(ctx, foe, x, y) {
-  const s = foe.scale || 1;
+  const s = (foe.scale || 1) * 1.22;
   const bob = Math.sin(G.time * 2.4 + x * 0.01) * 5;
   const lunge = foe.lunge && G.time - foe.lunge < 0.35 ? -26 * Math.sin((G.time - foe.lunge) / 0.35 * Math.PI) : 0;
   const flash = foe.flash && G.time - foe.flash < 0.16;
@@ -370,9 +402,17 @@ export function drawFoe(ctx, foe, x, y) {
   ctx.scale(s, s);
   ctx.beginPath(); ctx.ellipse(0, 104 - bob / s, 78, 16, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.fill();
-  const body = flash ? "#ffffff" : "hsl(" + foe.hue + ",58%,52%)";
-  const dark = flash ? "#ffd9d9" : "hsl(" + foe.hue + ",52%,32%)";
-  const light = flash ? "#ffffff" : "hsl(" + foe.hue + ",70%,72%)";
+  // 3D volume: every fill is a lit sphere gradient, light from top-left.
+  const vol = (h, sat, hi, mid, lo) => {
+    const g = ctx.createRadialGradient(-34, -46, 8, 0, 6, 128);
+    g.addColorStop(0, "hsl(" + h + "," + sat + "%," + hi + "%)");
+    g.addColorStop(0.45, "hsl(" + h + "," + sat + "%," + mid + "%)");
+    g.addColorStop(1, "hsl(" + h + "," + sat + "%," + lo + "%)");
+    return g;
+  };
+  const body = flash ? "#ffffff" : vol(foe.hue, 72, 74, 52, 30);
+  const dark = flash ? "#ffd9d9" : vol(foe.hue, 60, 48, 32, 16);
+  const light = flash ? "#ffffff" : vol(foe.hue, 82, 88, 72, 50);
   ctx.lineWidth = 4;
   ctx.strokeStyle = dark;
   const eye = (ex, ey, r = 5) => {
@@ -546,6 +586,25 @@ export function drawFoe(ctx, foe, x, y) {
       circle(ctx, 0, 0, 56, body); ctx.stroke();
       eye(-18, -10, 7); eye(18, -10, 7);
     }
+  }
+  // Glossy 3D finish: specular sheen, rim light, ground bounce.
+  if (!flash) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const sheen = ctx.createRadialGradient(-30, -52, 2, -30, -52, 62);
+    sheen.addColorStop(0, "rgba(255,255,255,0.34)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.beginPath(); ctx.ellipse(-30, -52, 46, 30, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "hsla(" + foe.hue + ",90%,82%,0.32)";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, 2, 74, Math.PI * 1.12, Math.PI * 1.62); ctx.stroke();
+    const bounce = ctx.createRadialGradient(0, 96, 4, 0, 96, 84);
+    bounce.addColorStop(0, "hsla(" + foe.hue + ",85%,65%,0.35)");
+    bounce.addColorStop(1, "hsla(" + foe.hue + ",85%,65%,0)");
+    ctx.fillStyle = bounce;
+    ctx.beginPath(); ctx.ellipse(0, 96, 84, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 }
