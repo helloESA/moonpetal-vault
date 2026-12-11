@@ -203,6 +203,7 @@ else G.screen = "title";
 
 let last = performance.now();
 function frame(now) {
+  last = now;
   G.time = now / 1000;
   textCalls.length = 0;
   setRecordText(true);
@@ -220,4 +221,12 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+// Start after the embedded Fredoka is ready so no frame uses a fallback.
+if (document.fonts && document.fonts.load) {
+  Promise.race([
+    document.fonts.load("700 24px Fredoka"),
+    new Promise((resolve) => setTimeout(resolve, 1200)),
+  ]).then(() => requestAnimationFrame(frame));
+} else {
+  requestAnimationFrame(frame);
+}

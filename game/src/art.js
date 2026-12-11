@@ -18,7 +18,7 @@ export function circle(ctx, x, y, r, fill) {
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
 }
 
-export const GAME_FONT = "'Arial Rounded MT Bold','Trebuchet MS','Segoe UI',Verdana,sans-serif";
+export const GAME_FONT = "'Fredoka','Trebuchet MS',Verdana,sans-serif";
 
 // Text stays FLAT: during the scene pass text() only records its calls;
 // main.js replays them crisp on a 2D layer above the WebGL shader, so the

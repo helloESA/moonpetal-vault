@@ -44,10 +44,10 @@ export function drawCard(ctx, instance, x, y, opts = {}) {
   ctx.fillStyle = "rgba(10,18,24,0.72)";
   ctx.fill();
   let nameSize = 17.5;
-  ctx.font = "700 " + nameSize + "px 'Arial Rounded MT Bold','Trebuchet MS',Verdana,sans-serif";
+  ctx.font = "700 " + nameSize + "px 'Fredoka','Trebuchet MS',Verdana,sans-serif";
   while (ctx.measureText(card.name).width > 94 && nameSize > 10) {
     nameSize -= 0.5;
-    ctx.font = "700 " + nameSize + "px 'Arial Rounded MT Bold','Trebuchet MS',Verdana,sans-serif";
+    ctx.font = "700 " + nameSize + "px 'Fredoka','Trebuchet MS',Verdana,sans-serif";
   }
   text(ctx, card.name, 92, 25, nameSize, "#fff3d6");
 
