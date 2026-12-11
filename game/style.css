@@ -9,14 +9,20 @@ body {
   place-items: center;
   background: radial-gradient(circle at 50% 30%, #12303a 0%, #07131c 70%);
 }
-#game {
+#game, #text-layer {
   display: block;
+  grid-area: 1 / 1;
   width: min(100vw, calc(100vh * 16 / 9));
   height: min(100vh, calc(100vw * 9 / 16));
+}
+#game {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+}
+#text-layer {
+  pointer-events: none;
 }
 #status {
   position: absolute;

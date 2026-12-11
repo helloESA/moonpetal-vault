@@ -11,6 +11,7 @@ import {
 import { sfx, toggleMute } from "./audio.js";
 import { seedFromQuery, shotFromQuery } from "./rng.js";
 import { initShader } from "./shader.js";
+import { textCalls, setRecordText, drawTextRaw } from "./art.js";
 
 const canvas = document.getElementById("game");
 // The scene renders to an offscreen 2D canvas; the WebGL shader relights
@@ -21,6 +22,8 @@ scene.height = H;
 const ctx = scene.getContext("2d");
 const shader = initShader(canvas, W, H);
 const fallbackCtx = shader ? null : canvas.getContext("2d");
+// Flat text layer above the shader: letters never get the 3D relief.
+const textCtx = document.getElementById("text-layer").getContext("2d");
 const statusEl = document.getElementById("status");
 
 function toGameCoords(event) {
@@ -201,9 +204,20 @@ else G.screen = "title";
 let last = performance.now();
 function frame(now) {
   G.time = now / 1000;
+  textCalls.length = 0;
+  setRecordText(true);
   render(ctx);
+  setRecordText(false);
   if (shader) shader.draw(scene, G.time);
   else fallbackCtx.drawImage(scene, 0, 0);
+  textCtx.clearRect(0, 0, W, H);
+  for (const t of textCalls) {
+    textCtx.save();
+    textCtx.setTransform(...t.matrix);
+    textCtx.globalAlpha = t.alpha;
+    drawTextRaw(textCtx, t.str, t.x, t.y, t.size, t.color, t.align, t.weight);
+    textCtx.restore();
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

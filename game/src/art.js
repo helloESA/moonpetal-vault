@@ -20,7 +20,14 @@ export function circle(ctx, x, y, r, fill) {
 
 export const GAME_FONT = "'Arial Rounded MT Bold','Trebuchet MS','Segoe UI',Verdana,sans-serif";
 
-export function text(ctx, str, x, y, size, color, align = "center", weight = 800) {
+// Text stays FLAT: during the scene pass text() only records its calls;
+// main.js replays them crisp on a 2D layer above the WebGL shader, so the
+// lighting relief never embosses letters.
+export const textCalls = [];
+export let recordText = false;
+export function setRecordText(on) { recordText = on; }
+
+export function drawTextRaw(ctx, str, x, y, size, color, align = "center", weight = 800) {
   ctx.font = weight + " " + size + "px " + GAME_FONT;
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
@@ -34,6 +41,19 @@ export function text(ctx, str, x, y, size, color, align = "center", weight = 800
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
   ctx.restore();
+}
+
+export function text(ctx, str, x, y, size, color, align = "center", weight = 800) {
+  if (recordText) {
+    const m = ctx.getTransform();
+    textCalls.push({
+      str, x, y, size, color, align, weight,
+      alpha: ctx.globalAlpha,
+      matrix: [m.a, m.b, m.c, m.d, m.e, m.f],
+    });
+    return;
+  }
+  drawTextRaw(ctx, str, x, y, size, color, align, weight);
 }
 
 export function wrapText(ctx, str, x, y, maxWidth, lineHeight, size, color, align = "center") {

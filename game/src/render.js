@@ -557,15 +557,7 @@ export function drawFx(ctx) {
     const a = Math.max(0, 1 - age / f.life);
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.font = "800 " + f.size + "px 'Arial Rounded MT Bold','Trebuchet MS',Verdana,sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(0,0,0,0.65)";
-    const y = f.y - age * 62;
-    ctx.strokeText(f.text, f.x, y);
-    ctx.fillStyle = f.color;
-    ctx.fillText(f.text, f.x, y);
+    text(ctx, f.text, f.x, f.y - age * 62, f.size, f.color);
     ctx.restore();
   }
   G.particles = G.particles.filter((p) => G.time - p.born < p.life);
