@@ -10,9 +10,17 @@ import {
 } from "./rooms.js";
 import { sfx, toggleMute } from "./audio.js";
 import { seedFromQuery, shotFromQuery } from "./rng.js";
+import { initShader } from "./shader.js";
 
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+// The scene renders to an offscreen 2D canvas; the WebGL shader relights
+// it per-pixel on the visible canvas for the 3D-volume look.
+const scene = document.createElement("canvas");
+scene.width = W;
+scene.height = H;
+const ctx = scene.getContext("2d");
+const shader = initShader(canvas, W, H);
+const fallbackCtx = shader ? null : canvas.getContext("2d");
 const statusEl = document.getElementById("status");
 
 function toGameCoords(event) {
@@ -194,6 +202,8 @@ let last = performance.now();
 function frame(now) {
   G.time = now / 1000;
   render(ctx);
+  if (shader) shader.draw(scene, G.time);
+  else fallbackCtx.drawImage(scene, 0, 0);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
