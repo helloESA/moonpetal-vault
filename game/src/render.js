@@ -272,7 +272,7 @@ function drawCombat(ctx) {
   // Gardener
   drawGardener(ctx, PLAYER_POS.x, PLAYER_POS.y, 1.24);
   hpBar(ctx, PLAYER_POS.x, 492, 190, G.hp, G.maxHp, c.block);
-  statusChips(ctx, PLAYER_POS.x, 518, [
+  statusChips(ctx, 202, 518, [
     { label: "STR", n: c.strength, color: "#ffb35c" },
     { label: "PLT", n: c.plated, color: "#9fd8ff" },
     { label: "WEAK", n: c.weak, color: "#c9a7ff" },
@@ -339,11 +339,11 @@ function drawCombat(ctx) {
   text(ctx, c.energy + "/" + c.maxEnergy, 190, 600, 30, "#4a2f04");
   text(ctx, "ENERGY", 190, 630, 13.5, "#6e4a08");
   // Deck and discard piles
-  drawCardBack(ctx, 72, 612, 0.66, "Deck " + c.drawPile.length);
-  drawCardBack(ctx, 1208, 612, 0.66, "Discard " + c.discard.length);
+  drawCardBack(ctx, 58, 618, 0.62, "Deck " + c.drawPile.length);
+  drawCardBack(ctx, 1222, 618, 0.62, "Discard " + c.discard.length);
   // End turn
   button(ctx, 1042, 532, 186, 54, "END TURN", "end-turn", null, { primary: true, size: 22 });
-  text(ctx, "Click a foe to target it", 1135, 604, 14, "#9db8c9", "center", 600);
+  text(ctx, "Click a foe to target it", 1135, 510, 14, "#9db8c9", "center", 600);
 
   // Hand fan
   G.cardRects = [];
