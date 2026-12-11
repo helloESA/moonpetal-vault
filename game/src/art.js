@@ -27,16 +27,15 @@ export const textCalls = [];
 export let recordText = false;
 export function setRecordText(on) { recordText = on; }
 
-export function drawTextRaw(ctx, str, x, y, size, color, align = "center", weight = 800) {
-  ctx.font = weight + " " + size + "px " + GAME_FONT;
+export function drawTextRaw(ctx, str, x, y, size, color, align = "center", weight = 700) {
+  // Flat text: no shadow, no emboss, weight clamped to Fredoka's real
+  // range so the browser never synthesizes a glitchy faux-bold.
+  ctx.font = Math.min(weight, 700) + " " + size + "px " + GAME_FONT;
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.55)";
-  ctx.shadowBlur = 3;
-  ctx.shadowOffsetY = 2;
-  ctx.lineWidth = Math.max(2, size / 7);
-  ctx.strokeStyle = "rgba(6,18,22,0.65)";
+  ctx.lineWidth = Math.max(1.2, size / 11);
+  ctx.strokeStyle = "rgba(6,18,22,0.55)";
   ctx.strokeText(str, x, y);
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
