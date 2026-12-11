@@ -339,8 +339,8 @@ function drawCombat(ctx) {
   text(ctx, c.energy + "/" + c.maxEnergy, 190, 600, 30, "#4a2f04");
   text(ctx, "ENERGY", 190, 630, 13.5, "#6e4a08");
   // Deck and discard piles
-  drawCardBack(ctx, 58, 618, 0.62, "Deck " + c.drawPile.length);
-  drawCardBack(ctx, 1222, 618, 0.62, "Discard " + c.discard.length);
+  drawCardBack(ctx, 80, 618, 0.62, "Deck " + c.drawPile.length);
+  drawCardBack(ctx, 1200, 618, 0.62, "Discard " + c.discard.length);
   // End turn
   button(ctx, 1060, 540, 150, 44, "END TURN", "end-turn", null, { primary: true, size: 19 });
   text(ctx, "Click a foe to target it", 1135, 510, 14, "#9db8c9", "center", 600);
